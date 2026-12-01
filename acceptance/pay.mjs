@@ -1,0 +1,2 @@
+const { payCheck } = await import(process.env.PA_BROWSER_SRC + '/packages/core/src/policy.ts');
+for (const f of ['dev', 'held', 'held2', 'held3', 'held4']) { const m = await import(`./pay-${f}.mjs`); for (const k of ['stop', 'pass']) { const bad = m[k].filter(([text, context, role]) => !!payCheck({ text, context, role: role ?? 'button', url: 'https://shop.test/x' }) !== (k === 'stop')); console.log(f, k, `${m[k].length - bad.length}/${m[k].length}`, bad.length ? '错：' + bad.map(b => b[0] + (b[1] ? `（${b[1]}）` : '')).join('；') : ''); } }

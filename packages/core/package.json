@@ -1,0 +1,13 @@
+{
+  "name": "@pa-browser/core",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=24.9.0" },
+  "exports": {
+    ".": "./src/index.ts",
+    "./cdp": "./src/cdp.ts",
+    "./config": "./src/config.ts"
+  },
+  "dependencies": { "agent-browser": "0.45.0" }
+}

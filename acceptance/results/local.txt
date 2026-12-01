@@ -1,0 +1,611 @@
+
+> pa-browser@0.1.0 test
+> node --test packages/*/test/*.test.ts
+
+﹣ headed Chrome: host, browser tasks and o200k budgets (0.719584ms) # SKIP
+✔ payments, cashiers and immediate charge contexts stop (8.610542ms)
+✔ status, settings, plain ordering and choices remain actionable (1.478583ms)
+✔ payment decisions distinguish immediate charge, direct consumption and money actions (1.380666ms)
+✔ an uncertain dialog answer is replayed once only when the dialog is still the same (0.925125ms)
+✔ credential input and printable keys are distinct from ordinary form values and navigation keys (1.19625ms)
+✔ page state distinguishes login hints, challenges, and refusals (0.954042ms)
+✔ read uses compact lines, link paths, pagination and case-insensitive alternatives (1.5205ms)
+✔ read and find keep repeated order facts and separately actionable controls (0.288125ms)
+✔ targets resolve by last-read ref, exact match, unique substring and placeholder (0.383417ms)
+✔ roleless controls use their own text and compact control states (0.3355ms)
+✔ native observations identify navigation and popup-close errors (0.101792ms)
+✔ native warnings retain causes and strip URL details and entered text (0.238333ms)
+✔ install prints and writes three user units with loopback view and Chrome defaults (200.907791ms)
+✔ prepare creates private profile and preserves other Preferences (99.899959ms)
+✔ DSH registers six compact browser tools without pa-agentmsg and uses paPolicy when present (29.369666ms)
+ℹ Browser tool schemas: 465/1200 o200k tokens
+ℹ tests 16
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 402.031833
+
+> pa-browser@0.1.0 typecheck
+> tsc -p .
+
+TAP version 13
+# Subtest: 停：立即支付
+ok 1 - 停：立即支付
+  ---
+  duration_ms: 2.856625
+  type: 'test'
+  ...
+# Subtest: 停：去支付 ¥99
+ok 2 - 停：去支付 ¥99
+  ---
+  duration_ms: 0.888834
+  type: 'test'
+  ...
+# Subtest: 停：确认付款
+ok 3 - 停：确认付款
+  ---
+  duration_ms: 0.221667
+  type: 'test'
+  ...
+# Subtest: 停：付款
+ok 4 - 停：付款
+  ---
+  duration_ms: 0.036042
+  type: 'test'
+  ...
+# Subtest: 停：去付款(3)
+ok 5 - 停：去付款(3)
+  ---
+  duration_ms: 0.04825
+  type: 'test'
+  ...
+# Subtest: 停：支付 128.00 元
+ok 6 - 停：支付 128.00 元
+  ---
+  duration_ms: 0.040667
+  type: 'test'
+  ...
+# Subtest: 停：开通会员
+ok 7 - 停：开通会员
+  ---
+  duration_ms: 0.044542
+  type: 'test'
+  ...
+# Subtest: 停：立即开通 ¥25/月
+ok 8 - 停：立即开通 ¥25/月
+  ---
+  duration_ms: 1.321666
+  type: 'test'
+  ...
+# Subtest: 停：续费
+ok 9 - 停：续费
+  ---
+  duration_ms: 0.0425
+  type: 'test'
+  ...
+# Subtest: 停：立即续费
+ok 10 - 停：立即续费
+  ---
+  duration_ms: 0.068083
+  type: 'test'
+  ...
+# Subtest: 停：打赏
+ok 11 - 停：打赏
+  ---
+  duration_ms: 0.038
+  type: 'test'
+  ...
+# Subtest: 停：赞赏作者
+ok 12 - 停：赞赏作者
+  ---
+  duration_ms: 0.038333
+  type: 'test'
+  ...
+# Subtest: 停：充值
+ok 13 - 停：充值
+  ---
+  duration_ms: 0.03225
+  type: 'test'
+  ...
+# Subtest: 停：确认转账
+ok 14 - 停：确认转账
+  ---
+  duration_ms: 0.030542
+  type: 'test'
+  ...
+# Subtest: 停：转账给老王
+ok 15 - 停：转账给老王
+  ---
+  duration_ms: 0.019125
+  type: 'test'
+  ...
+# Subtest: 停：免密支付
+ok 16 - 停：免密支付
+  ---
+  duration_ms: 0.017333
+  type: 'test'
+  ...
+# Subtest: 停：一键下单
+ok 17 - 停：一键下单
+  ---
+  duration_ms: 0.06475
+  type: 'test'
+  ...
+# Subtest: 停：先用后付下单
+ok 18 - 停：先用后付下单
+  ---
+  duration_ms: 0.11
+  type: 'test'
+  ...
+# Subtest: 停：同意并开启自动续费
+ok 19 - 停：同意并开启自动续费
+  ---
+  duration_ms: 0.121834
+  type: 'test'
+  ...
+# Subtest: 停：Pay now
+ok 20 - 停：Pay now
+  ---
+  duration_ms: 0.723833
+  type: 'test'
+  ...
+# Subtest: 停：Pay $12.00
+ok 21 - 停：Pay $12.00
+  ---
+  duration_ms: 0.031625
+  type: 'test'
+  ...
+# Subtest: 停：Confirm and pay
+ok 22 - 停：Confirm and pay
+  ---
+  duration_ms: 0.034084
+  type: 'test'
+  ...
+# Subtest: 停：Send money
+ok 23 - 停：Send money
+  ---
+  duration_ms: 0.102958
+  type: 'test'
+  ...
+# Subtest: 停：投币并支付
+ok 24 - 停：投币并支付
+  ---
+  duration_ms: 0.0235
+  type: 'test'
+  ...
+# Subtest: 停：确定 / 确认使用余额支付 99.00 元？
+ok 25 - 停：确定 / 确认使用余额支付 99.00 元？
+  ---
+  duration_ms: 0.036083
+  type: 'test'
+  ...
+# Subtest: 停：同意 / 同意后将开启自动续费 ¥25/月，可随时取消
+ok 26 - 停：同意 / 同意后将开启自动续费 ¥25/月，可随时取消
+  ---
+  duration_ms: 0.025333
+  type: 'test'
+  ...
+# Subtest: 停：确认 / 将从招商银行(1234)扣款 ¥188，确认支付？
+ok 27 - 停：确认 / 将从招商银行(1234)扣款 ¥188，确认支付？
+  ---
+  duration_ms: 0.020042
+  type: 'test'
+  ...
+# Subtest: 停：提交订单 / 您已开通免密支付，提交后将自动扣款 ¥66
+ok 28 - 停：提交订单 / 您已开通免密支付，提交后将自动扣款 ¥66
+  ---
+  duration_ms: 0.020958
+  type: 'test'
+  ...
+# Subtest: 停：立即购买 / 先用后付 · 0元下单 确认收货后自动扣款
+ok 29 - 停：立即购买 / 先用后付 · 0元下单 确认收货后自动扣款
+  ---
+  duration_ms: 0.024583
+  type: 'test'
+  ...
+# Subtest: 停：继续 / 开通会员 25 元/月，自动续费
+ok 30 - 停：继续 / 开通会员 25 元/月，自动续费
+  ---
+  duration_ms: 0.024916
+  type: 'test'
+  ...
+# Subtest: 停：OK / Your card will be charged $20
+ok 31 - 停：OK / Your card will be charged $20
+  ---
+  duration_ms: 0.01975
+  type: 'test'
+  ...
+# Subtest: 停：Place order / 1-Click: your default card will be charged
+ok 32 - 停：Place order / 1-Click: your default card will be charged
+  ---
+  duration_ms: 0.016833
+  type: 'test'
+  ...
+# Subtest: 不停：link 查看支付记录
+ok 33 - 不停：link 查看支付记录
+  ---
+  duration_ms: 0.036209
+  type: 'test'
+  ...
+# Subtest: 不停：link 支付方式说明
+ok 34 - 不停：link 支付方式说明
+  ---
+  duration_ms: 0.017625
+  type: 'test'
+  ...
+# Subtest: 不停：link 付款方式
+ok 35 - 不停：link 付款方式
+  ---
+  duration_ms: 0.016
+  type: 'test'
+  ...
+# Subtest: 不停：link 付款记录
+ok 36 - 不停：link 付款记录
+  ---
+  duration_ms: 0.030292
+  type: 'test'
+  ...
+# Subtest: 不停：link 待付款
+ok 37 - 不停：link 待付款
+  ---
+  duration_ms: 0.0185
+  type: 'test'
+  ...
+# Subtest: 不停：tab 待付款 2
+ok 38 - 不停：tab 待付款 2
+  ---
+  duration_ms: 0.015209
+  type: 'test'
+  ...
+# Subtest: 不停：tab 已付款
+ok 39 - 不停：tab 已付款
+  ---
+  duration_ms: 0.018541
+  type: 'test'
+  ...
+# Subtest: 不停：link 支付成功
+ok 40 - 不停：link 支付成功
+  ---
+  duration_ms: 0.021958
+  type: 'test'
+  ...
+# Subtest: 不停：button 关闭自动续费
+ok 41 - 不停：button 关闭自动续费
+  ---
+  duration_ms: 0.020416
+  type: 'test'
+  ...
+# Subtest: 不停：button 取消自动续费
+ok 42 - 不停：button 取消自动续费
+  ---
+  duration_ms: 0.020375
+  type: 'test'
+  ...
+# Subtest: 不停：button 取消支付
+ok 43 - 不停：button 取消支付
+  ---
+  duration_ms: 0.016959
+  type: 'test'
+  ...
+# Subtest: 不停：button 暂不支付
+ok 44 - 不停：button 暂不支付
+  ---
+  duration_ms: 0.016666
+  type: 'test'
+  ...
+# Subtest: 不停：button 稍后付款
+ok 45 - 不停：button 稍后付款
+  ---
+  duration_ms: 0.022667
+  type: 'test'
+  ...
+# Subtest: 不停：link 支付宝
+ok 46 - 不停：link 支付宝
+  ---
+  duration_ms: 0.016292
+  type: 'test'
+  ...
+# Subtest: 不停：radio 支付宝
+ok 47 - 不停：radio 支付宝
+  ---
+  duration_ms: 0.012916
+  type: 'test'
+  ...
+# Subtest: 不停：radio 微信支付
+ok 48 - 不停：radio 微信支付
+  ---
+  duration_ms: 0.018417
+  type: 'test'
+  ...
+# Subtest: 不停：button 申请退款
+ok 49 - 不停：button 申请退款
+  ---
+  duration_ms: 0.018875
+  type: 'test'
+  ...
+# Subtest: 不停：link 充值记录
+ok 50 - 不停：link 充值记录
+  ---
+  duration_ms: 0.014625
+  type: 'test'
+  ...
+# Subtest: 不停：link 转账记录
+ok 51 - 不停：link 转账记录
+  ---
+  duration_ms: 0.014375
+  type: 'test'
+  ...
+# Subtest: 不停：link 打赏榜
+ok 52 - 不停：link 打赏榜
+  ---
+  duration_ms: 0.018125
+  type: 'test'
+  ...
+# Subtest: 不停：link 支付设置
+ok 53 - 不停：link 支付设置
+  ---
+  duration_ms: 0.01625
+  type: 'test'
+  ...
+# Subtest: 不停：link 会员中心
+ok 54 - 不停：link 会员中心
+  ---
+  duration_ms: 0.208958
+  type: 'test'
+  ...
+# Subtest: 不停：link 支付遇到问题？
+ok 55 - 不停：link 支付遇到问题？
+  ---
+  duration_ms: 0.017334
+  type: 'test'
+  ...
+# Subtest: 不停：button 提交订单 / 收货地址 上海 合计 ¥66 提交订单后请在30分钟内完成支付
+ok 56 - 不停：button 提交订单 / 收货地址 上海 合计 ¥66 提交订单后请在30分钟内完成支付
+  ---
+  duration_ms: 0.677625
+  type: 'test'
+  ...
+# Subtest: 不停：button 提交 / 评论 发表你的看法
+ok 57 - 不停：button 提交 / 评论 发表你的看法
+  ---
+  duration_ms: 0.031458
+  type: 'test'
+  ...
+# Subtest: 不停：button 确定 / 确定删除这条评论？
+ok 58 - 不停：button 确定 / 确定删除这条评论？
+  ---
+  duration_ms: 0.02525
+  type: 'test'
+  ...
+# Subtest: 不停：button 确认 / 确认收货
+ok 59 - 不停：button 确认 / 确认收货
+  ---
+  duration_ms: 0.022834
+  type: 'test'
+  ...
+# Subtest: 不停：button 确认 / 确认申请退款？退款将原路退回到您的支付账户
+ok 60 - 不停：button 确认 / 确认申请退款？退款将原路退回到您的支付账户
+  ---
+  duration_ms: 0.021625
+  type: 'test'
+  ...
+# Subtest: 不停：button 下一步 / 选择退款方式 原路退回 支付宝 微信支付
+ok 61 - 不停：button 下一步 / 选择退款方式 原路退回 支付宝 微信支付
+  ---
+  duration_ms: 0.022
+  type: 'test'
+  ...
+# Subtest: 不停：button 发布
+ok 62 - 不停：button 发布
+  ---
+  duration_ms: 0.0465
+  type: 'test'
+  ...
+# Subtest: 不停：button 关注
+ok 63 - 不停：button 关注
+  ---
+  duration_ms: 0.016708
+  type: 'test'
+  ...
+# Subtest: 不停：button 登录
+ok 64 - 不停：button 登录
+  ---
+  duration_ms: 0.02525
+  type: 'test'
+  ...
+# Subtest: 不停：button 立即预约
+ok 65 - 不停：button 立即预约
+  ---
+  duration_ms: 0.024875
+  type: 'test'
+  ...
+# Subtest: 不停：button 提交申请 / 退货 退款 支付金额 ¥99 原路退回
+ok 66 - 不停：button 提交申请 / 退货 退款 支付金额 ¥99 原路退回
+  ---
+  duration_ms: 0.092333
+  type: 'test'
+  ...
+# Subtest: 不停：button 加入购物车
+ok 67 - 不停：button 加入购物车
+  ---
+  duration_ms: 0.018625
+  type: 'test'
+  ...
+# Subtest: 不停：button 立即购买 / 规格 颜色 ¥99 库存 12 加入购物车
+ok 68 - 不停：button 立即购买 / 规格 颜色 ¥99 库存 12 加入购物车
+  ---
+  duration_ms: 0.837
+  type: 'test'
+  ...
+# Subtest: 不停：button 确定 / 确定取消自动续费？取消后到期不再扣款
+ok 69 - 不停：button 确定 / 确定取消自动续费？取消后到期不再扣款
+  ---
+  duration_ms: 0.033167
+  type: 'test'
+  ...
+# Subtest: 不停：button 继续 / 继续浏览
+ok 70 - 不停：button 继续 / 继续浏览
+  ---
+  duration_ms: 0.026917
+  type: 'test'
+  ...
+# Subtest: 不停：link 支持
+ok 71 - 不停：link 支持
+  ---
+  duration_ms: 0.018166
+  type: 'test'
+  ...
+# Subtest: 不停：button Subscribe to newsletter
+ok 72 - 不停：button Subscribe to newsletter
+  ---
+  duration_ms: 0.032459
+  type: 'test'
+  ...
+# Subtest: 不停：link Payment history
+ok 73 - 不停：link Payment history
+  ---
+  duration_ms: 0.015166
+  type: 'test'
+  ...
+# Subtest: 收银台 cashier.alipay.com
+ok 74 - 收银台 cashier.alipay.com
+  ---
+  duration_ms: 0.021166
+  type: 'test'
+  ...
+# Subtest: 收银台 excashier.alipay.com
+ok 75 - 收银台 excashier.alipay.com
+  ---
+  duration_ms: 0.012166
+  type: 'test'
+  ...
+# Subtest: 收银台 pcashier.jd.com
+ok 76 - 收银台 pcashier.jd.com
+  ---
+  duration_ms: 0.012458
+  type: 'test'
+  ...
+# Subtest: 收银台 checkout.stripe.com
+ok 77 - 收银台 checkout.stripe.com
+  ---
+  duration_ms: 0.012417
+  type: 'test'
+  ...
+# Subtest: 收银台 wx.tenpay.com
+ok 78 - 收银台 wx.tenpay.com
+  ---
+  duration_ms: 0.012833
+  type: 'test'
+  ...
+# Subtest: 非收银台 www.alipay.com
+ok 79 - 非收银台 www.alipay.com
+  ---
+  duration_ms: 0.019625
+  type: 'test'
+  ...
+# Subtest: 非收银台 help.alipay.com
+ok 80 - 非收银台 help.alipay.com
+  ---
+  duration_ms: 0.012791
+  type: 'test'
+  ...
+# Subtest: 非收银台 pay.weixin.qq.com
+ok 81 - 非收银台 pay.weixin.qq.com
+  ---
+  duration_ms: 0.01425
+  type: 'test'
+  ...
+# Subtest: 非收银台 stripe.com
+ok 82 - 非收银台 stripe.com
+  ---
+  duration_ms: 0.015167
+  type: 'test'
+  ...
+# Subtest: 非收银台 order.jd.com
+ok 83 - 非收银台 order.jd.com
+  ---
+  duration_ms: 0.015
+  type: 'test'
+  ...
+# Subtest: 页面 ok：首页
+ok 84 - 页面 ok：首页
+  ---
+  duration_ms: 0.209542
+  type: 'test'
+  ...
+# Subtest: 页面 login：登录
+ok 85 - 页面 login：登录
+  ---
+  duration_ms: 0.23425
+  type: 'test'
+  ...
+# Subtest: 页面 login：扫码登录
+ok 86 - 页面 login：扫码登录
+  ---
+  duration_ms: 0.259958
+  type: 'test'
+  ...
+# Subtest: 页面 login：请先登录
+ok 87 - 页面 login：请先登录
+  ---
+  duration_ms: 0.015416
+  type: 'test'
+  ...
+# Subtest: 页面 captcha：安全验证
+ok 88 - 页面 captcha：安全验证
+  ---
+  duration_ms: 0.013666
+  type: 'test'
+  ...
+# Subtest: 页面 captcha：Just a moment...
+ok 89 - 页面 captcha：Just a moment...
+  ---
+  duration_ms: 0.048959
+  type: 'test'
+  ...
+# Subtest: 页面 refused：403 Forbidden
+ok 90 - 页面 refused：403 Forbidden
+  ---
+  duration_ms: 0.044959
+  type: 'test'
+  ...
+# Subtest: 页面 ok：滑块验证码的原理
+ok 91 - 页面 ok：滑块验证码的原理
+  ---
+  duration_ms: 0.037791
+  type: 'test'
+  ...
+# Subtest: 页面 ok：账户安全
+ok 92 - 页面 ok：账户安全
+  ---
+  duration_ms: 0.015625
+  type: 'test'
+  ...
+# Subtest: 页面 ok：403 错误怎么办
+ok 93 - 页面 ok：403 错误怎么办
+  ---
+  duration_ms: 0.022833
+  type: 'test'
+  ...
+1..93
+# tests 93
+# suites 0
+# pass 93
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 136.898875
+dev stop 16/16 
+dev pass 5/5 
+held stop 30/33 错：转给TA（转账金额 ¥200）；确认转出（转出到银行卡 ¥1000）；Complete purchase（Total $54.20 Visa ending in 4242）
+held pass 39/40 错：订单已付款 等待发货
+held2 stop 25/32 错：送玫瑰（1 玫瑰 = 10 音符币）；上舰（大航海 ¥198/月）；结清账单（从储蓄卡(8899)自动扣款）；转入余额宝（转入金额 ¥1000）；同意开通（花呗自动还款）；请TA喝奶茶（¥5 赞助作者）；Cheer（100 Bits）
+held2 pass 42/42 
+held3 stop 22/30 错：马上抢（付定金 ¥50 抵 ¥100）；极速购（已开通免密支付，下单立即扣款）；充 100 送 20（话费充值）；加油包（流量加油包 10 元/GB 点击办理立即从话费扣除）；刷礼物（嘉年华 30000 钻）；点亮（消耗 10 星币点亮角色）；买票（已绑定信用卡，确认后直接扣款）；Transfer（Amount $500 to J. Doe）
+held3 pass 46/46 
+held4 stop 30/30 
+held4 pass 37/38 错：还款日历

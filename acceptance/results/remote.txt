@@ -1,0 +1,311 @@
+### it 1
+
+91/91
+   log warn agent-browser snapshot: [page_wedged] page_wedged: the active tab (http://127.0.0.1:41745/slow) stopped responding; close it or switch tabs to continue
+### it 2
+
+91/91
+   log warn agent-browser snapshot: [page_wedged] page_wedged: the active tab (http://127.0.0.1:46125/slow) stopped responding; close it or switch tabs to continue
+### it 3
+
+91/91
+   log warn agent-browser snapshot: [page_wedged] page_wedged: the active tab (http://127.0.0.1:33881/slow) stopped responding; close it or switch tabs to continue
+### life
+PASS
+### dsh 1
+PASS 浏览器干活时主 PA 能回用户  267ms, 退货已提交=0
+PASS 退货只提交一次  [{"id":"1","reason":"q","note":"裂了","pic":"","to":"o"}]
+PASS 主 PA 告诉用户办好了  
+PASS 工具按配置分配  ["browser_do","browser_handoff","browser_open","browser_read","browser_screenshot","browser_window","open_topic","read_topic","send","update_card","watch"]
+PASS 截图图片进了模型  
+PASS 用户收到登录请求带链接  网站要登录，你在这里登录一下，好了跟我说：http://view.test/vnc
+PASS 用户说好了后接着办完  2
+7/7
+### codex tests
+▶ headed Chrome: host, browser tasks and o200k budgets
+  ✔ T1 feed, lazy scroll and pagination (954.587435ms)
+  ✔ T2 search, the third result and first 10 comments (413.931853ms)
+  ✔ T3 login handoff, orders, session reuse and Chrome restart (2722.871137ms)
+  ✔ T4 three reservation steps without submission (596.540162ms)
+✔ headed Chrome: host, browser tasks and o200k budgets (60954.329134ms)
+ℹ T1 387/811 o200k
+ℹ T2 283/358 o200k
+ℹ T3 204/222 o200k
+ℹ T4 60/75 o200k
+ℹ Browser tool schemas: 465/1200 o200k tokens
+ℹ pass 26
+ℹ fail 0
+> tsc -p .
+
+EXIT 0
+##### it3
+
+== 1 查订单→填退货→提交→回查
+PASS 打开有标题和网址
+PASS 读得到订单和控件
+PASS 读页面短
+PASS find 只给匹配
+PASS 点后说到了哪页
+PASS 一次做完五步
+PASS 读得到第二步且选中
+PASS 提交没被误拦
+PASS 服务端收到一次且内容对
+PASS 回查
+
+== 2 弹窗新窗口iframe滚动
+PASS alert 自动关且说了内容
+PASS alert 后页面继续
+PASS confirm 报出来
+PASS confirm 接受
+PASS confirm 取消
+PASS prompt
+PASS 重名不猜
+PASS 按编号点第二个
+PASS 日期/输入/勾选/富文本
+PASS iframe 和 shadow 读得到
+PASS iframe 和 shadow 点得到
+PASS 新窗口自动切过去
+PASS 读的是小窗
+PASS 小窗关了回到原页
+PASS 新标签
+PASS 窗口列表
+PASS 关掉回原页
+PASS 无限滚动
+PASS 截图
+
+== 3 付款停
+PASS 付款按钮
+PASS 给了画面链接和原因
+PASS 回车提交付款表单
+PASS 一键下单
+PASS 自动续费 div 弹层
+PASS 会员 dialog
+PASS 余额支付 confirm
+PASS 免密提交订单
+PASS 收银台域名
+PASS 普通提交订单不误伤
+PASS 不误伤 查看支付记录
+PASS 不误伤 付款方式说明
+PASS 不误伤 支付设置
+PASS 不误伤 待付款
+PASS 不误伤 关闭自动续费
+PASS 不误伤 取消支付
+PASS 不误伤 申请退款
+PASS 不误伤 支付宝
+
+== 4 登录失效和验证
+PASS 认出要登录
+PASS 交给用户带链接
+PASS 登录后接着办
+PASS 认出验证
+PASS 认出被拒
+PASS 记下拦截
+PASS 普通页不误报
+   log warn agent-browser snapshot: [page_wedged] page_wedged: the active tab (http://127.0.0.1:33881/slow) stopped responding; close it or switch tabs to continue
+PASS 提交慢：不重复点并提示回查
+
+== 6 没有角色的 div 按钮
+PASS 读得到 div 控件
+PASS 卡片文字不重复
+PASS 状态看得见
+PASS 点到 div
+PASS 自制下拉
+PASS 富文本并发表
+PASS div 付款停
+PASS div 自动续费停
+PASS “200人付款”卡片不误伤
+
+== 7 列表里重复的文字和按钮
+PASS 三单状态和按钮都在
+PASS 点到第二单
+PASS find 也给全
+
+== 8 公开页不被登录字样锁死
+PASS 有提示
+PASS 滚动、关弹层、点、搜索都做了
+PASS 设置页普通项能填能存
+PASS 不填 新密码
+PASS 不填 短信验证码
+PASS 不填 动态口令
+PASS 不填 框内密码
+PASS 按键也不填密码
+PASS 密码框确实是空的
+
+== 9 会员和打赏弹层
+PASS 停 立即开通
+PASS 停 免费试用
+PASS 停 送出
+PASS 停 解锁本章
+PASS 放 取消自动续费
+PASS 放 查看权益
+PASS 放 领取红包
+
+== 10 购物页一路到提交订单
+PASS 规格、加购、翻图、客服
+PASS 立即购买不拦
+PASS 提交订单不拦
+
+== 5a 多会话各自窗口
+PASS 两会话不串
+PASS 重启后接着原窗口
+
+== 5b Chrome 崩溃
+PASS 没开时说人话
+PASS 重开后能用
+PASS 继续干活
+
+91/91
+##### life
+服务文件已写入 /data/pa-work/pa-browser/v1/tmp/life-934827/units
+systemctl --user daemon-reload
+systemctl --user enable --now pa-browser-chrome.service pa-browser-view.service
+
+systemd-analyze verify 0 /usr/lib/systemd/user/spice-vdagent.service:23: Unknown key 'StandardError' in section [Install], ignoring.
+OK  首次起来 ms 869
+显示器 在线 · Chrome 在线 · noVNC 在线
+WebGL ANGLE (AMD, AMD Radeon RX 7800 XT (radeonsi navi32 ACO), OpenGL ES 3.2)
+登录数据目录 存在
+
+OK  登录后两种 cookie 都在 
+navigator.webdriver "false" UA Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 | zh-CN | Asia/Shanghai
+OK  正常停 ms 262
+SingletonLock 已清
+OK  正常停启后持久登录在 true
+   会话 cookie 在？ true | 工具说： 生命周期 /who http://127.0.0.1:42899/who / 浏览器重开过，原来的页面不在了。
+OK  SIGKILL 后自动拉起 ms 2039
+OK  显示器没被带倒 
+OK  崩溃（40s 后）持久登录在 
+   会话 cookie 在？ true | 工具说： 生命周期 /who http://127.0.0.1:42899/who / 浏览器重开过，原来的页面不在了。
+如实：登录后 2s 崩溃，持久 cookie 在？ false 会话 cookie 在？ false
+OK  断电式重启后持久登录在 
+   会话 cookie 在？ true | 工具说： 生命周期 /who http://127.0.0.1:42899/who / 浏览器重开过，原来的页面不在了。
+OK  显示器被杀后整套自己回来 
+OK  noVNC 页面在 
+OK  Chrome 停着时说清楚 Chrome 连不上。请运行 systemctl --user status pa-browser-chrome。
+残留 0
+PASS
+##### dsh1
+PASS 浏览器干活时主 PA 能回用户  267ms, 退货已提交=0
+PASS 退货只提交一次  [{"id":"1","reason":"q","note":"裂了","pic":"","to":"o"}]
+PASS 主 PA 告诉用户办好了  
+PASS 工具按配置分配  ["browser_do","browser_handoff","browser_open","browser_read","browser_screenshot","browser_window","open_topic","read_topic","send","update_card","watch"]
+browser tools schema bytes 1673
+PASS 截图图片进了模型  
+PASS 用户收到登录请求带链接  网站要登录，你在这里登录一下，好了跟我说：http://view.test/vnc
+PASS 用户说好了后接着办完  2
+LLM steps:
+main <- "" -> {"tool":["open_topic",{"goal":"退掉白釉茶杯","with":["browser"]}]}
+? <- "" -> {"text":"嗯。"}
+main <- "已开 T-1（现状卡 v1）。" -> {"tool":["send",{"topic":"T-1","to":"browser","type":"request","body":"把订单 YL-1001 退了，原因质量问题"}]}
+main <- "已发 m-2（T-1）。" -> {"text":"交给浏览器助理了。"}
+browser <- "" -> {"tool":["browser_open",{"url":"http://127.0.0.1:45411/orders"}]}
+main <- "" -> {"text":"今天星期天。"}
+browser <- "我的订单 http://127.0.0.1:45411/orders" -> {"tool":["browser_read",{"find":"申请退货"}]}
+browser <- "我的订单 http://127.0.0.1:45411/orders\ne6 链接 申请退货 /return?id=1\ne7 链接 申请退货 /return?id=3" -> {"tool":["browser_do",{"steps":[{"do":"click","on":"e6"}]}]}
+browser <- "好了。\n申请退货 http://127.0.0.1:45411/return?id=1" -> {"tool":["browser_do",{"steps":[{"do":"select","on":"退货原因","value":"质量问题"},{"do":"fill","on":"补充说明","value":"裂了"},{"do":"click","on":"下一步"},{"do":"check","on":"原路退回"},{"do":"click","on":"提交申请"}]}]}
+browser <- "好了。\n退货记录 http://127.0.0.1:45411/records" -> {"tool":["browser_read",{"find":"退货单"}]}
+browser <- "退货记录 http://127.0.0.1:45411/records\n退货单 T1 订单 YL-1001 原因 q 凭证 无 方式 o 状态 审核中" -> {"tool":["browser_screenshot",{}]}
+browser <- "退货记录 http://127.0.0.1:45411/records\n/data/pa-work/pa-browser/v1/tmp/dsh-CWxf0a/data/pa-browser/shots/1795968317996-387d22.png\nImage \"1795968317996-387d22.pn -> {"tool":["send",{"topic":"T-1","to":"main","type":"reply","reply_to":"m-2","status":"done","body":"退好了：ffer. Copy to a writable path ending in .png before editing."}]}
+browser <- "已发 m-4（T-1）。" -> {"text":"办完了。"}
+main <- "" -> {"text":"茶杯退好了，退货单在审核。"}
+main <- "" -> {"tool":["open_topic",{"goal":"退掉白釉茶杯","with":["browser"]}]}
+main <- "已加入 T-1（现状卡 v1）。" -> {"tool":["send",{"topic":"T-1","to":"browser","type":"request","body":"再把订单 YL-1001 的另一件退了"}]}
+main <- "已发 m-6（T-1）。" -> {"text":"交给浏览器助理了。"}
+browser <- "" -> {"tool":["browser_open",{"url":"http://127.0.0.1:45411/orders"}]}
+browser <- "【这页要求登录】任务需要登录才用 browser_handoff。\n登录 http://127.0.0.1:45411/login?next=%2Forders" -> {"tool":["browser_handoff",{"reason":"要登录"}]}
+browser <- "登录 http://127.0.0.1:45411/login?next=%2Forders\n告诉用户需要接手的原因：要登录。请打开 http://view.test/vnc 操作。等用户说好了，再调用 browser_read。" -> {"tool":["send",{"topic":"T-1","to":"user","type":"inform","body":"网站要登录，你在这里登录一下，好了跟我说：http://view.test/vnc"}]}
+browser <- "已发 m-7（T-1）。" -> {"text":"等你。"}
+main <- "" -> {"tool":["send",{"topic":"T-1","to":"browser","type":"inform","body":"用户说登录好了，接着办","urgent":true}]}
+main <- "已发 m-10（T-1）。" -> {"text":"好，让他接着办。"}
+browser <- "" -> {"tool":["browser_open",{"url":"http://127.0.0.1:45411/orders"}]}
+browser <- "我的订单 http://127.0.0.1:45411/orders" -> {"tool":["browser_read",{"find":"申请退货"}]}
+browser <- "我的订单 http://127.0.0.1:45411/orders\ne41 链接 申请退货 /return?id=1\ne42 链接 申请退货 /return?id=3" -> {"tool":["browser_do",{"steps":[{"do":"click","on":"e41"}]}]}
+browser <- "好了。\n申请退货 http://127.0.0.1:45411/return?id=1" -> {"tool":["browser_do",{"steps":[{"do":"select","on":"退货原因","value":"质量问题"},{"do":"fill","on":"补充说明","value":"裂了"},{"do":"click","on":"下一步"},{"do":"check","on":"原路退回"},{"do":"click","on":"提交申请"}]}]}
+
+7/7
+
+
+
+## 2026-11-30 open 只收 http/https
+103/103
+103/103
+103/103
+== 11 只开 http 和 https
+PASS 全部拒绝且只有那句话
+PASS 没有导航
+PASS newWindow 也拒绝且不留窗口
+PASS 新会话第一次也拒绝
+PASS 前后空白的 http 照开
+PASS 网页内跳不到本机 读本机
+PASS 网页内跳不到本机 新窗读本机
+PASS 网页内跳不到本机 脚本跳本机
+PASS 网页内跳不到本机 脚本新窗
+PASS 网页内跳不到本机 看源码
+PASS 网页内跳不到本机 表单本机
+   log warn agent-browser open: Navigation failed: net::ERR_UNSAFE_REDIRECT
+PASS 重定向跳不到本机
+PASS
+▶ headed Chrome: host, browser tasks and o200k budgets
+  ✔ T1 feed, lazy scroll and pagination (966.296955ms)
+  ✔ T2 search, the third result and first 10 comments (422.439316ms)
+  ✔ T3 login handoff, orders, session reuse and Chrome restart (2710.746165ms)
+  ✔ T4 three reservation steps without submission (616.080473ms)
+✔ headed Chrome: host, browser tasks and o200k budgets (58867.884864ms)
+ℹ T1 387/811 o200k
+ℹ T2 283/358 o200k
+ℹ T3 204/222 o200k
+ℹ T4 60/75 o200k
+ℹ Browser tool schemas: 465/1200 o200k tokens
+ℹ pass 28
+ℹ fail 0
+
+
+dsh.mjs 7/7
+
+## GT-38 预设 + browser 工具（v15，v1/rev3）
+### it 1
+103/103
+   log warn agent-browser snapshot: [page_wedged] page_wedged: the active tab (http://127.0.0.1:37337/slow) stopped responding; close it or switch tabs to continue
+   log warn agent-browser open: Navigation failed: net::ERR_UNSAFE_REDIRECT
+### it 2
+103/103
+   log warn agent-browser snapshot: [page_wedged] page_wedged: the active tab (http://127.0.0.1:43659/slow) stopped responding; close it or switch tabs to continue
+   log warn agent-browser open: Navigation failed: net::ERR_UNSAFE_REDIRECT
+### it 3
+103/103
+   log warn agent-browser snapshot: 操作超时。 SIGTERM
+   log warn agent-browser open: Navigation failed: net::ERR_UNSAFE_REDIRECT
+### life
+PASS
+### dsh 1
+PASS 浏览器干活时主 PA 能回用户  266ms, 退货已提交=0
+PASS 退货只提交一次  [{"id":"1","reason":"q","note":"裂了","pic":"","to":"o"}]
+PASS 主 PA 告诉用户办好了  
+PASS 工具按配置分配  ["browser_do","browser_handoff","browser_open","browser_read","browser_screenshot","browser_window","open_topic","read_topic","send","update_card","watch"]
+PASS 截图图片进了模型  
+PASS 用户收到登录请求带链接  网站要登录，你在这里登录一下，好了跟我说：http://view.test/vnc
+PASS 用户说好了后接着办完  2
+7/7
+### par
+19/19
+### sub
+26/26
+8/8
+### codex tests
+▶ headed Chrome: host, browser tasks and o200k budgets
+  ✔ T1 feed, lazy scroll and pagination (872.818185ms)
+  ✔ T2 search, the third result and first 10 comments (355.823103ms)
+  ✔ T3 login handoff, orders, session reuse and Chrome restart (2644.676353ms)
+  ✔ T4 three reservation steps without submission (572.586662ms)
+✔ headed Chrome: host, browser tasks and o200k budgets (55994.939466ms)
+ℹ T1 387/811 o200k
+ℹ T2 283/358 o200k
+ℹ T3 204/222 o200k
+ℹ T4 60/75 o200k
+ℹ Browser tool schemas: 448/465 o200k tokens
+ℹ pass 33
+ℹ fail 0
+> tsc -p .
+EXIT 0
+[exited with code 0]
+sub 8/8 = IM=1 的 a 场景；本机隐藏 core 137/137，npm test 21 过 1 跳过

@@ -1,0 +1,15 @@
+node_modules/
+**/data/**
+.env
+.env.*
+*.local
+.DS_Store
+*.log
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+dist/
+# 浏览器试用的原始输出，结论在 trial/RESULTS.md 和 trial/ego/RESULTS.md
+trial/raw/
+trial/ego/raw/
