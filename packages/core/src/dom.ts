@@ -20,6 +20,10 @@ export function elements() {
     const index = p ? [...p.children].filter(el => el.localName === tag).indexOf(e) + 1 : 1;
     return (p ? selector(p) + " > " : "") + tag + ":nth-of-type(" + index + ")";
   };
+  const isSubmit = (el: Element) => {
+    const control = el as HTMLButtonElement | HTMLInputElement;
+    return !!control.form && (control.type === "submit" || control.type === "image");
+  };
   const scan = (root: Document | ShadowRoot): void => {
     const hasPressed = root.querySelector("[aria-pressed]");
     for (const el of root.querySelectorAll("*")) {
@@ -36,11 +40,11 @@ export function elements() {
           rows.push({ role: "link", name: normalize(a.getAttribute("aria-label") || a.innerText || a.title), path });
         } catch { /* Invalid href. */ }
       }
-      if (hasPressed && el.matches("button:not([role]), [role=button], input[type=button], input[type=submit], input[type=reset]") && visible(el)) {
+      if (el.matches("button:not([role]), [role=button], input[type=button], input[type=submit], input[type=reset]") && visible(el) && (hasPressed || isSubmit(el))) {
         const pressed = el.getAttribute("aria-pressed");
         const label = (el.getAttribute("aria-labelledby") ?? "").split(/\s+/).map(id => root.getElementById(id)?.textContent).filter(Boolean).join(" ");
         const name = normalize(label || el.getAttribute("aria-label") || (el as HTMLElement).innerText || (el as HTMLInputElement).value || "");
-        rows.push({ role: "button", name, pressed: pressed === "true" ? "已按" : pressed === "mixed" ? "半按" : undefined });
+        rows.push({ role: "button", name, submits: isSubmit(el), pressed: pressed === "true" ? "已按" : pressed === "mixed" ? "半按" : undefined });
       }
       if (!["input", "textarea", "select"].includes(el.localName)) continue;
       const input = el as HTMLInputElement;
@@ -86,10 +90,11 @@ export function focusedSubmit() {
   const target = active.matches("button, a[href], [role=button], input[type=submit], input[type=button], input[type=image], [role=link]") ? active
     : active.matches("input:not([type=button]):not([type=reset]):not([type=checkbox]):not([type=radio])")
       ? form?.querySelector("button:not([type]), button[type=submit], input[type=submit], input[type=image]") : null;
-  if (!target) return { field };
+  if (!target) return { field, submits: !!form && !!field && input.tagName === "INPUT", url: document.URL };
   const context = target.closest("dialog, [role=dialog], [role=alertdialog], form, section") as HTMLElement | null;
   return {
     field,
+    submits: !!form && (["submit", "image"].includes((target as HTMLButtonElement).type)),
     text: target.getAttribute("aria-label") || (target as HTMLElement).innerText || (target as HTMLInputElement).value || "",
     role: target.getAttribute("role") || "",
     context: context?.innerText ?? form?.innerText ?? "",

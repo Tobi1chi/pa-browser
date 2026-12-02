@@ -16,6 +16,7 @@ export interface Row {
   context?: string;
   frame?: string;
   status?: string;
+  submits?: boolean;
 }
 
 export interface ElementInfo {
@@ -26,6 +27,7 @@ export interface ElementInfo {
   value?: string;
   path?: string;
   pressed?: string;
+  submits?: boolean;
 }
 
 interface AX {
@@ -123,6 +125,7 @@ export function parseSnapshot(snapshot: string, elements: ElementInfo[] = []): R
         row.selector = element.selector;
         row.placeholder = element.placeholder;
         if (element.value !== undefined) row.value = element.value;
+        if (element.submits) row.submits = true;
         if (element.pressed && !row.status?.includes(element.pressed)) row.status = clean(`${element.pressed} ${row.status ?? ""}`);
       }
       if (row.role === "date" && !row.ref) row.ref = `e${900000 + synthetic++}`;

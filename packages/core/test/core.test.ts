@@ -445,3 +445,28 @@ test("native warnings retain causes and strip URL details and entered text", () 
   assert.equal(nativeWarning("Rejected at https://site.invalid/orders?q=a\\b'c", ["open"]),
     "agent-browser open: Rejected at https://site.invalid/orders");
 });
+
+test("takeover waits for the next action boundary and hand-back releases the browser", async () => {
+  const { browserControl } = await import("../src/control.ts");
+  const control = browserControl();
+  const current = await control.enter();
+  let takeoverReady = false;
+  const takeover = control.act("takeOver").then(state => {
+    takeoverReady = true;
+    return state;
+  });
+  await Promise.resolve();
+  assert.equal(takeoverReady, false);
+  const nextStep = current.checkpoint();
+  assert.deepEqual(await takeover, { paused: true, takenOver: true });
+  assert.deepEqual(await control.act("resume"), { paused: true, takenOver: true });
+  const controller = new AbortController();
+  const blocked = control.enter(controller.signal);
+  controller.abort(new Error("stopped"));
+  await assert.rejects(blocked, /stopped/);
+  await control.act("handBack");
+  await nextStep;
+  current.leave();
+  assert.deepEqual(control.state(), { paused: false, takenOver: false });
+  control.close();
+});

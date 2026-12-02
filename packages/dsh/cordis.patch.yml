@@ -1,6 +1,6 @@
 - insert:
     - id: pa-browser
-      name: './src/plugin.ts'
+      name: '@pa-browser/dsh'
     - id: agent-preset-registry
       name: '@deepseek-ai/dsh-agent-preset-registry'
       config:

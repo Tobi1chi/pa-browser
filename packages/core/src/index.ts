@@ -11,6 +11,13 @@ import { NativeError, native } from "./native.ts";
 import { cashierHost, credentialField, pageState, payCheck, printableKey, webUrl } from "./policy.ts";
 import { clean, formatRead, parseSnapshot, readRows, resolveTarget, type Row } from "./snapshot.ts";
 
+import { browserControl, type BrowserAction } from "./control.ts";
+
+export type { BrowserAction };
+export interface BrowserStatus {
+  running: boolean; active: boolean; waiting: boolean; paused: boolean; takenOver: boolean;
+  url?: string; title?: string; step?: number;
+}
 export { pageState, payCheck } from "./policy.ts";
 
 export interface BrowserOptions {
@@ -26,17 +33,19 @@ export interface BrowserOptions {
 
 export interface Browser {
   session(id: string): Session;
+  status(): Promise<BrowserStatus>;
+  control(action: BrowserAction): Promise<{ paused: boolean; takenOver: boolean }>;
   reclaim(idleMs: number): Promise<void>;
   close(): Promise<void>;
 }
 
 export interface Session {
-  open(a: { url: string; newWindow?: boolean }): Promise<string>;
-  read(a?: { find?: string; limit?: number; from?: number }): Promise<string>;
-  do(a: { steps: Step[] }): Promise<string>;
-  screenshot(): Promise<{ path: string; text: string }>;
-  window(a: { action: "list" | "new" | "switch" | "close"; id?: string }): Promise<string>;
-  handoff(a: { reason: string }): Promise<string>;
+  open(a: { url: string; newWindow?: boolean }, signal?: AbortSignal): Promise<string>;
+  read(a?: { find?: string; limit?: number; from?: number }, signal?: AbortSignal): Promise<string>;
+  do(a: { steps: Step[]; signal?: AbortSignal; approve?: (action: "submitForm" | "browserLogin") => Promise<boolean> }): Promise<string>;
+  screenshot(signal?: AbortSignal): Promise<{ path: string; text: string }>;
+  window(a: { action: "list" | "new" | "switch" | "close"; id?: string }, signal?: AbortSignal): Promise<string>;
+  handoff(a: { reason: string }, signal?: AbortSignal): Promise<string>;
 }
 
 export interface Step {
@@ -84,10 +93,11 @@ export function createBrowser(o: BrowserOptions): Browser {
   let connecting: Promise<void> | undefined;
   async function ready(): Promise<void> {
     if (display === undefined || front && !front.closed) return;
-    await (connecting ??= holdFront(display, o.onLog).then(next => { front = next; }).finally(() => { connecting = undefined; }));
+    await (connecting ??= holdFront(display, o.onLog).then(next => { front = next; if (front) front.held = controls.state().paused || waiting.size > 0; }).finally(() => { connecting = undefined; }));
   }
   /** Put the window in front of the user, and keep it there until the task goes on. */
   async function bringForward(cdp: CDP, id: string, page: Target): Promise<void> {
+    currentId = id;
     waiting.add(id);
     if (front) front.held = true;
     front?.allow();
@@ -95,7 +105,7 @@ export function createBrowser(o: BrowserOptions): Browser {
   }
   function resumed(id: string): void {
     waiting.delete(id);
-    if (front) front.held = waiting.size > 0;
+    if (front) front.held = controls.state().paused || waiting.size > 0;
   }
   const windowFile = join(dataDir, "windows.json");
   const mappings = new Map<string, Mapping>(existsSync(windowFile)
@@ -103,6 +113,9 @@ export function createBrowser(o: BrowserOptions): Browser {
   for (const mapping of mappings.values()) mapping.lastUsed ??= Date.now();
   const sessions = new Map<string, ReturnType<typeof makeSession>>();
   const active = new Map<string, number>();
+  const controls = browserControl();
+  let currentId: string | undefined;
+  const stepsBySession = new Map<string, number>();
   const reclaiming = new Map<string, Promise<void>>();
   const dialogPages = new Map<string, CDP>();
   let closing = false;
@@ -150,10 +163,31 @@ export function createBrowser(o: BrowserOptions): Browser {
       sessions.set(id, session);
       return session;
     },
+    async control(action) {
+      const result = await controls.act(action);
+      if (result.paused) await Promise.allSettled(reclaiming.values());
+      if (front) front.held = controls.state().paused || waiting.size > 0;
+      return controls.state();
+    },
+    async status() {
+      const base = () => ({ active: active.size > 0, waiting: waiting.size > 0, ...controls.state() });
+      const socket = await browserSocket(port).catch(() => undefined);
+      if (!socket) return { running: false, ...base() };
+      const cdp = new CDP(socket);
+      try {
+        const focus = [...waiting].at(-1) ?? currentId ?? [...mappings]
+          .filter(([, m]) => m.current).sort(([, a], [, b]) => b.lastUsed - a.lastUsed)[0]?.[0];
+        const pages = await cdp.pages().catch(() => []);
+        const target = focus && mappings.get(focus)?.current;
+        const page = pages.find(p => p.targetId === target) ?? pages.find(p => webUrl(p.url));
+        const step = focus ? stepsBySession.get(focus) : undefined;
+        return { running: true, ...base(), ...(page && webUrl(page.url) ? { url: page.url, title: page.title } : {}), ...(step ? { step } : {}) };
+      } finally { cdp.close(); }
+    },
     async reclaim(idleMs) {
       const cutoff = Date.now() - idleMs;
       const idle = (id: string, mapping: Mapping) =>
-        !closing && mapping.windows.length > 0 && mappings.get(id) === mapping &&
+        !closing && !controls.state().paused && !waiting.has(id) && mapping.windows.length > 0 && mappings.get(id) === mapping &&
         !active.has(id) && !reclaiming.has(id) && mapping.lastUsed <= cutoff;
       const candidates = [...mappings].filter(([id, mapping]) => idle(id, mapping));
       if (!candidates.length) return;
@@ -186,6 +220,7 @@ export function createBrowser(o: BrowserOptions): Browser {
     },
     async close() {
       closing = true;
+      controls.close();
       front?.close();
       await Promise.allSettled(reclaiming.values());
       for (const targetId of dialogPages.keys()) unwatch(targetId);
@@ -302,9 +337,11 @@ export function createBrowser(o: BrowserOptions): Browser {
       return current;
     }
 
-    type Operation = (cdp: CDP, page: Target, notes: string[], created: boolean) => Promise<string>;
-    async function withWindow(operation: Operation): Promise<string> {
+    type Operation = (cdp: CDP, page: Target, notes: string[], created: boolean, lease: Awaited<ReturnType<typeof controls.enter>>) => Promise<string>;
+    async function withWindow(operation: Operation, signal?: AbortSignal): Promise<string> {
       while (reclaiming.has(id)) await reclaiming.get(id)?.catch(() => {});
+      const lease = await controls.enter(signal);
+      currentId = id;
       active.set(id, (active.get(id) ?? 0) + 1);
       resumed(id);
       let cdp: CDP | undefined;
@@ -316,12 +353,13 @@ export function createBrowser(o: BrowserOptions): Browser {
         const old = mapping.current;
         const page = await refresh(cdp, notes);
         if (old === page.targetId) await bind(cdp, page.targetId);
-        return await operation(cdp, page, notes, !old || notes.includes(pageGone));
+        return await operation(cdp, page, notes, !old || notes.includes(pageGone), lease);
       } finally {
+        lease.leave();
         cdp?.close();
         const remaining = active.get(id)! - 1;
         if (remaining) active.set(id, remaining);
-        else active.delete(id);
+        else { active.delete(id); stepsBySession.delete(id); }
         if (mappings.get(id) === mapping) {
           mapping.lastUsed = Date.now();
           save();
@@ -329,8 +367,8 @@ export function createBrowser(o: BrowserOptions): Browser {
       }
     }
 
-    async function text(operation: Operation): Promise<string> {
-      try { return await withWindow(operation); }
+    async function text(operation: Operation, signal?: AbortSignal): Promise<string> {
+      try { return await withWindow(operation, signal); }
       catch (error) {
         if (error instanceof NativeError) {
           if (!await browserSocket(port).catch(() => null)) return chromeUnavailable;
@@ -403,7 +441,8 @@ export function createBrowser(o: BrowserOptions): Browser {
       }
     }
 
-    async function perform(page: Target, step: Step, rows: Row[], notes: string[], suggest: boolean): Promise<string> {
+    async function perform(page: Target, step: Step, rows: Row[], notes: string[], suggest: boolean,
+      approve?: (action: "submitForm" | "browserLogin") => Promise<boolean | "changed">): Promise<string> {
       const value = step.value ?? "";
       const old = heard.get(page.targetId);
       let row: Row | undefined;
@@ -434,6 +473,18 @@ export function createBrowser(o: BrowserOptions): Browser {
         const stopped = payment(row.role === "editable" ? row.value || row.text : row.text, page.url, context, row.role, true);
         if (stopped) return stopped;
       }
+      const confirm = async (label: string, submits = false) => {
+        const approval = /登录|登入|sign[ -]?in|log[ -]?in/i.test(label) ? "browserLogin"
+          : submits || /提交|发送|submit|send|confirm/i.test(label) ? "submitForm" : undefined;
+        if (!approval || !approve) return "";
+        const decision = await approve(approval);
+        return decision === "changed" ? "浏览器已交接，请先 browser_read 核对页面后再操作。"
+          : decision ? "" : "用户未批准，网页没有提交。";
+      };
+      if (action === "click" && row) {
+        const blocked = await confirm(row.text, row.submits);
+        if (blocked) return blocked;
+      }
       if (action === "press") {
         if (row) await ab("focus", selector(row));
         const enter = /(?:^|\+)Enter$/i.test(value);
@@ -443,6 +494,8 @@ export function createBrowser(o: BrowserOptions): Browser {
         if (enter && focus) {
           const stopped = payment(focus.text ?? "", focus.url ?? page.url, focus.context, focus.role, true);
           if (stopped) return stopped;
+          const blocked = await confirm(focus.text ?? "", focus.submits);
+          if (blocked) return blocked;
         }
         await mutate(page, "press", "--", value);
       } else if (action === "scroll") {
@@ -491,7 +544,7 @@ export function createBrowser(o: BrowserOptions): Browser {
 
     return {
       forgetPages() { heard.clear(); bound = undefined; },
-      open: ({ url, newWindow }) => (url = webUrl(url) ?? "") ? text(async (cdp, page, notes, created) => {
+      open: ({ url, newWindow }, signal) => (url = webUrl(url) ?? "") ? text(async (cdp, page, notes, created) => {
         if (newWindow && !created) page = await newTarget(cdp);
         const opened = await ab<Target>("open", "--", url);
         heard.delete(page.targetId);
@@ -500,8 +553,8 @@ export function createBrowser(o: BrowserOptions): Browser {
         const current = await refresh(cdp, notes);
         if (current.targetId === page.targetId && !current.title && page.title) Object.assign(current, page);
         return joinLines(await observeDialog(current, notes) ? "" : (await snapshot(current)).state, pageLine(current), ...notes);
-      }) : Promise.resolve("只能打开 http 或 https 网页。"),
-      read: (args) => text(async (_cdp, page, notes) => {
+      }, signal) : Promise.resolve("只能打开 http 或 https 网页。"),
+      read: (args, signal) => text(async (_cdp, page, notes) => {
         if (await observeDialog(page, notes)) return joinLines(pageLine(page), ...notes);
         const { rows, state } = await snapshot(page);
         const { matches, offset, max } = readRows(rows, args);
@@ -512,8 +565,12 @@ export function createBrowser(o: BrowserOptions): Browser {
         }
         heard.set(page.targetId, { url: page.url, rows });
         return joinLines(state, formatRead(pageLine(page), rows, args), ...notes);
-      }),
-      do: ({ steps }) => text(async (cdp, page, notes) => {
+      }, signal),
+      do: ({ steps, signal, approve }) => text(async (cdp, page, notes, _created, lease) => {
+        const checkApproval = approve && (async (action: Parameters<typeof approve>[0]) => {
+          const decision = await lease.during(() => approve(action));
+          return decision.changed ? "changed" as const : decision.value;
+        });
         let state = "";
         let failed = "";
         let clicked = false;
@@ -530,6 +587,9 @@ export function createBrowser(o: BrowserOptions): Browser {
         }
         try {
           for (const [index, step] of steps.entries()) {
+            await lease.checkpoint();
+            stepsBySession.set(id, index + 1);
+            if (index > 0 && !pendingDialog(page)) page = await refresh(cdp, notes);
             let pending = await observeDialog(page, notes);
             if (step.do === "dialog") {
               const value = step.value ?? "";
@@ -554,7 +614,7 @@ export function createBrowser(o: BrowserOptions): Browser {
               state = snap.state;
               if (state && state !== loginHint) break;
               try {
-                failed = await perform(page, step, snap.rows, notes, index === 0);
+                failed = await perform(page, step, snap.rows, notes, index === 0, checkApproval);
                 if (!failed && step.do === "click") clicked = true;
               } catch (error) {
                 if (!(error instanceof NativeError)) throw error;
@@ -583,8 +643,8 @@ export function createBrowser(o: BrowserOptions): Browser {
         }
         if (failed.includes(viewUrl)) await bringForward(cdp, id, page);
         return joinLines(state, failed, ...notes, failed || notes.length || state && state !== loginHint ? "" : "好了。", pageLine(page));
-      }),
-      async screenshot() {
+      }, signal),
+      async screenshot(signal) {
         let path = "";
         const result = await text(async (_cdp, page, notes) => {
           const dir = join(dataDir, "shots");
@@ -593,10 +653,10 @@ export function createBrowser(o: BrowserOptions): Browser {
           await ab("screenshot", "--", saved);
           path = saved;
           return joinLines(pageLine(page), ...notes, path);
-        });
+        }, signal);
         return { path, text: result };
       },
-      window: ({ action, id: targetId }) => text(async (cdp, page, notes, created) => {
+      window: ({ action, id: targetId }, signal) => text(async (cdp, page, notes, created) => {
         if (action === "list") {
           const pages = await cdp.pages();
           return joinLines(...mapping.windows.map(w => {
@@ -627,12 +687,12 @@ export function createBrowser(o: BrowserOptions): Browser {
         }
         page = await refresh(cdp, notes);
         return joinLines(pageLine(page), ...notes);
-      }),
-      handoff: ({ reason }) => text(async (cdp, page, notes) => {
+      }, signal),
+      handoff: ({ reason }, signal) => text(async (cdp, page, notes) => {
         await bringForward(cdp, id, page);
         return joinLines(pageLine(page), ...notes,
           `最后回复写明原因（${reason}）、请用户打开 ${viewUrl} 做什么、做到哪一步，然后结束。用户弄好会再叫你，先 browser_read。`);
-      }),
+      }, signal),
     };
   }
 }

@@ -51,6 +51,8 @@
 
 修改宿主配置后重新生成单元并重启对应服务。用 `pa-browser install --print` 预览单元，或用 `--runtime-dir DIR` 输出到指定位置。
 
+DSH 插件提供 `paBrowser.status()` 和 `paBrowser.control(action)`。PA 网页可查看实时画面、暂停、接管或交还，接管在当前浏览器操作到达步骤边界后开放输入。`pa-browser.model` 可在网页「模型分工」里修改，格式为 `provider/model`。装有通道网关时，网页表单和登录控件使用 `approval.rules`，付款由浏览器的固定规则拦住并交给用户。
+
 ## 浏览器子助理
 
 在 pa-agentmsg 配置中给主 PA 的 `tools` 加上 `browser` 和 `send_message`，保留它已有的工具。

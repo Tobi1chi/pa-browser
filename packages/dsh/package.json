@@ -5,9 +5,23 @@
   "license": "MIT",
   "engines": { "node": ">=24.9.0", "dsh": ">=0.2.2-rc.5 <0.3.0" },
   "main": "./src/plugin.ts",
-  "exports": { ".": "./src/plugin.ts", "./preset": "./src/preset.ts" },
+  "exports": {
+    ".": "./src/plugin.ts",
+    "./preset": "./src/preset.ts",
+    "./client": "./client.js",
+    "./package.json": "./package.json"
+  },
   "bin": { "pa-browser": "./bin/pa-browser.mjs" },
-  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } },
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@pa-ui/dsh",
+        "@deepseek-ai/dsh-client-ui-settings"
+      ]
+    }
+  },
   "dependencies": { "@pa-browser/core": "0.1.0" },
   "peerDependencies": {
     "@deepseek-ai/cordis": "~4.1.0",
