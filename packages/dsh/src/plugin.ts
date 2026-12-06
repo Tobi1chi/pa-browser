@@ -29,6 +29,7 @@ export const Config = Schema.object({
 });
 
 interface Policy {
+  needsApproval?(action: "submitForm" | "browserLogin"): boolean;
   inspect(content: string, meta: { source: "im-inbound"; contentType: "text"; sessionId?: string; signal: AbortSignal }): Promise<{ content: string }>;
 }
 
@@ -145,8 +146,9 @@ export function apply(ctx: Context, { dataDir, direct = false, idleHours = 24, m
       value: { ...string, description: "值或按键；滚动 down/up/bottom/top；上传绝对路径换行分隔；弹窗 accept/dismiss/accept:文字；wait 毫秒" },
     } } },
   }, (s, a, exec) => s.do({ ...a, signal: exec.signal, async approve(action) {
-    const gateway = ctx.get("paImGateway" as never) as { requiresApproval?(action: string): boolean } | undefined;
-    if (!gateway?.requiresApproval?.(action)) return true;
+    // 要不要问由 pa-policy 的审批开关决定；没有 pa-policy 时一律先问。
+    const policy = ctx.get("paPolicy") as Policy | undefined;
+    if (policy?.needsApproval?.(action) === false) return true;
     const reason = action === "browserLogin" ? "允许在当前网页登录？" : "允许提交当前网页表单？";
     if (!exec.agent) return false;
     return await ctx.get("approval")?.request({ agent: exec.agent, toolName: exec.name, callId: exec.callId,
