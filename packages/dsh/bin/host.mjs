@@ -10,11 +10,14 @@ export function units(c, dataDir, cli, hasRenderNode = existsSync("/dev/dri/rend
   if (hasRenderNode) xvnc.push("-rendernode", "/dev/dri/renderD128");
   const command = (...args) => args.map(quote).join(" ");
   const base = command(process.execPath, cli, "--data-dir", dataDir);
+  const displayPreStart = hasRenderNode
+    ? `ExecStartPre=/bin/sh -c 'if systemctl is-enabled --quiet display-manager 2>/dev/null; then seq 1 30 | while read _; do pgrep -x gnome-shell >/dev/null 2>&1 && sleep 1 && break; sleep 1; done; fi'\n`
+    : "";
   return {
     "pa-browser-display.service": `[Unit]
 Description=PA Browser display
 [Service]
-ExecStart=${command(...xvnc)}
+${displayPreStart}ExecStart=${command(...xvnc)}
 Restart=on-failure
 RestartSec=2
 [Install]

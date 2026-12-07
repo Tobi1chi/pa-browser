@@ -28,6 +28,28 @@ test("install prints and writes three user units with loopback view and Chrome d
   for (const part of ["display", "chrome", "view"]) assert.match(readFileSync(join(destination, `pa-browser-${part}.service`), "utf8"), /^\[Unit\]/);
 });
 
+test("display service waits for display-manager gnome-shell when render node is enabled", () => {
+  const hostModule = fileURLToPath(new URL("../bin/host.mjs", import.meta.url));
+  const script = `
+    import { units } from ${JSON.stringify(hostModule)};
+    const cfg = {
+      width: 1200, height: 800, display: 95, rfbPort: 5997, viewPort: 6087, cdpPort: 47830,
+      xvnc: "Xtigervnc", chrome: "google-chrome-stable", websockify: "websockify",
+      novncDir: "/usr/share/novnc", chromeArgs: [],
+    };
+    console.log(JSON.stringify({
+      withRender: units(cfg, "/tmp/pa-browser", ${JSON.stringify(cli)}, true)["pa-browser-display.service"],
+      withoutRender: units(cfg, "/tmp/pa-browser", ${JSON.stringify(cli)}, false)["pa-browser-display.service"],
+    }));
+  `;
+  const { withRender, withoutRender } = JSON.parse(
+    execFileSync(process.execPath, ["--input-type=module", "-e", script], { encoding: "utf8" }),
+  );
+  assert.match(withRender, /ExecStartPre=\/bin\/sh -c 'if systemctl is-enabled --quiet display-manager/);
+  assert.match(withRender, /-rendernode \/dev\/dri\/renderD128/);
+  assert.doesNotMatch(withoutRender, /ExecStartPre=/);
+});
+
 test("prepare creates private profile and preserves other Preferences", () => {
   const { dir, run } = env();
   writeFileSync(join(dir, "config.json"), JSON.stringify({ cdpPort: 1 }));
